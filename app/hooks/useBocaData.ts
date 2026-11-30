@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Snapshot, Status } from '../types';
+import type { Champion } from '../components/ChampionBanner';
 
 interface UseBocaDataReturn {
   data: Snapshot | null;
+  champion: Champion | null;
   status: Status | null;
   loading: boolean;
   error: string;
@@ -35,6 +37,7 @@ async function fetchWithTimeout(url: string, timeout: number = FETCH_TIMEOUT): P
  * Hook para cargar los datos de Boca desde los JSON estáticos.
  */
 export function useBocaData(): UseBocaDataReturn {
+  const [champion, setChampion] = useState<Champion | null>(null);
   const [data, setData] = useState<Snapshot | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
@@ -63,9 +66,12 @@ export function useBocaData(): UseBocaDataReturn {
       const base = (config.baseUrl || `${basePath}/data`).replace(/\/$/, '');
 
       // Cargar datos en paralelo
-      const [dataRes, statusRes] = await Promise.all([
+      const [dataRes, statusRes, championValue] = await Promise.all([
         fetchWithTimeout(`${base}/boca.json?v=${version}`),
         fetchWithTimeout(`${base}/sync-status.json?v=${version}`),
+        fetchWithTimeout(`${base}/champion.json?v=${version}`)
+          .then(async r => r.ok ? await r.json() as Champion : null)
+          .catch(() => null),
       ]);
 
       if (!dataRes.ok || !statusRes.ok) {
@@ -89,6 +95,7 @@ export function useBocaData(): UseBocaDataReturn {
 
       setData(d);
       setStatus(s);
+      if (championValue && typeof championValue.id === 'string' && typeof championValue.competition === 'string' && typeof championValue.confirmed === 'boolean') setChampion(championValue);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudieron cargar los datos.');
     } finally {
@@ -112,5 +119,5 @@ export function useBocaData(): UseBocaDataReturn {
     };
   }, [refresh]);
 
-  return { data, status, loading, error, refresh };
+  return { data, status, loading, error, refresh, champion };
 }
