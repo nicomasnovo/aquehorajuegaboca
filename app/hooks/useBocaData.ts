@@ -1,6 +1,6 @@
 // Hook para cargar y gestionar datos de Boca
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Snapshot, Status } from '../types';
 
 interface UseBocaDataReturn {
@@ -40,15 +40,22 @@ export function useBocaData(): UseBocaDataReturn {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const inFlight = useRef(false);
+  const lastAttempt = useRef(0);
+
   const refresh = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    lastAttempt.current = Date.now();
     setLoading(true);
     setError('');
 
     try {
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
+      const version = Date.now();
       // Cargar config
-      const configRes = await fetchWithTimeout(`${basePath}/data-config.json`);
+      const configRes = await fetchWithTimeout(`${basePath}/data-config.json?v=${version}`);
       if (!configRes.ok) {
         throw new Error('No se pudo leer la configuración de datos.');
       }
@@ -57,8 +64,8 @@ export function useBocaData(): UseBocaDataReturn {
 
       // Cargar datos en paralelo
       const [dataRes, statusRes] = await Promise.all([
-        fetchWithTimeout(`${base}/boca.json`),
-        fetchWithTimeout(`${base}/sync-status.json`),
+        fetchWithTimeout(`${base}/boca.json?v=${version}`),
+        fetchWithTimeout(`${base}/sync-status.json?v=${version}`),
       ]);
 
       if (!dataRes.ok || !statusRes.ok) {
@@ -85,12 +92,24 @@ export function useBocaData(): UseBocaDataReturn {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudieron cargar los datos.');
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void refresh();
+    const onResume = () => {
+      if (!document.hidden && Date.now() - lastAttempt.current >= 10000) void refresh();
+    };
+    window.addEventListener('focus', onResume);
+    window.addEventListener('pageshow', onResume);
+    document.addEventListener('visibilitychange', onResume);
+    return () => {
+      window.removeEventListener('focus', onResume);
+      window.removeEventListener('pageshow', onResume);
+      document.removeEventListener('visibilitychange', onResume);
+    };
   }, [refresh]);
 
   return { data, status, loading, error, refresh };
