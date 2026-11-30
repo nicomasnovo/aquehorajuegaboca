@@ -8,7 +8,7 @@
  */
 import { useState, useEffect } from 'react';
 import { Download } from 'lucide-react';
-import { ChampionBanner, type Champion } from './components/ChampionBanner';
+import { ChampionBanner } from './components/ChampionBanner';
 import type { CSSProperties } from 'react';
 import type { Fixture, Competition, Snapshot, Status } from './types';
 import { useBocaData } from './hooks/useBocaData';
@@ -37,13 +37,6 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
   const [selectedCompetition, setSelectedCompetition] =
     useState<Competition | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
-  const [champion, setChampion] = useState<Champion | null>(null);
-  useEffect(() => {
-    fetch((process.env.NEXT_PUBLIC_BASE_PATH || '') + '/data/champion.json', { cache: 'no-store' })
-      .then(async r => r.ok ? (await r.json()) as Champion : null)
-      .then(value => setChampion(value && typeof value.id === 'string' && typeof value.competition === 'string' && typeof value.confirmed === 'boolean' ? value : null))
-      .catch(() => setChampion(null));
-  }, []);
 
   // Estado de filtros
   const [filter, setFilter] = useState('Todas');
@@ -51,7 +44,7 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
   const [gameFilter, setGameFilter] = useState('Todos');
 
   // Datos
-  const { data, status, loading, error } = useBocaData();
+  const { data, status, loading, error, champion } = useBocaData();
   const timeZone = useTimezone();
   const now = useClock(30000);
   const { isStandalone, deferredInstall, requestInstall } = useInstallPrompt();
