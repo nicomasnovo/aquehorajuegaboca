@@ -3,7 +3,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-11-30T21:45:33.557Z",
+  "updatedAt": "2026-12-02T06:16:31.466Z",
   "fixtures": [
     {
       "id": "espn:arg.1:401841594",
@@ -446,15 +446,7 @@
       "awayGoals": 0,
       "venue": "Alberto José Armando (La Bombonera)",
       "broadcasts": [],
-      "goals": [
-        {
-          "team": "home",
-          "player": "Lautaro Di Lollo",
-          "minute": "27'",
-          "type": "Goal - Header",
-          "assist": "Sebastián Villa"
-        }
-      ],
+      "goals": [],
       "clock": "",
       "stats": {
         "home": {
@@ -1321,8 +1313,156 @@
       "awayGoals": 0,
       "venue": "Alberto José Armando (La Bombonera)",
       "broadcasts": [],
-      "goals": [],
-      "clock": ""
+      "goals": [
+        {
+          "team": "home",
+          "player": "Enner Valencia",
+          "minute": "97'",
+          "type": "Goal - Header",
+          "assist": "Leonel Flores"
+        }
+      ],
+      "clock": "",
+      "stats": {
+        "home": {
+          "possession": 68.6,
+          "shots": 22,
+          "shotsOnTarget": 5,
+          "corners": 7,
+          "fouls": 16,
+          "yellowCards": 2,
+          "redCards": 0
+        },
+        "away": {
+          "possession": 31.4,
+          "shots": 14,
+          "shotsOnTarget": 5,
+          "corners": 5,
+          "fouls": 10,
+          "yellowCards": 2,
+          "redCards": 0
+        }
+      },
+      "lineups": {
+        "home": {
+          "starters": [
+            {
+              "name": "Álvaro Montero",
+              "position": "Goalkeeper",
+              "number": "1"
+            },
+            {
+              "name": "Facundo Herrera",
+              "position": "Center Left Defender",
+              "number": "42"
+            },
+            {
+              "name": "Lautaro Di Lollo",
+              "position": "Center Right Defender",
+              "number": "2"
+            },
+            {
+              "name": "Lautaro Blanco",
+              "position": "Left Back",
+              "number": "3"
+            },
+            {
+              "name": "Leandro Lozano",
+              "position": "Right Back",
+              "number": "17"
+            },
+            {
+              "name": "Leandro Paredes",
+              "position": "Center Midfielder",
+              "number": "5"
+            },
+            {
+              "name": "Tomás Belmonte",
+              "position": "Left Midfielder",
+              "number": "8"
+            },
+            {
+              "name": "Santiago Ascacibar",
+              "position": "Right Midfielder",
+              "number": "25"
+            },
+            {
+              "name": "Miguel Merentiel",
+              "position": "Forward",
+              "number": "16"
+            },
+            {
+              "name": "Sebastián Villa",
+              "position": "Left Forward",
+              "number": "22"
+            },
+            {
+              "name": "Tomás Aranda",
+              "position": "Right Forward",
+              "number": "10"
+            }
+          ]
+        },
+        "away": {
+          "starters": [
+            {
+              "name": "Nelson Insfran",
+              "position": "Goalkeeper",
+              "number": "23"
+            },
+            {
+              "name": "Germán Conti",
+              "position": "Center Defender",
+              "number": "13"
+            },
+            {
+              "name": "Enzo Martínez",
+              "position": "Center Left Defender",
+              "number": "21"
+            },
+            {
+              "name": "Renzo Giampaoli",
+              "position": "Center Right Defender",
+              "number": "4"
+            },
+            {
+              "name": "Pedro Silva Torrejón",
+              "position": "Left Back",
+              "number": "24"
+            },
+            {
+              "name": "Alexis Steimbach",
+              "position": "Right Back",
+              "number": "25"
+            },
+            {
+              "name": "Ignacio Fernández",
+              "position": "Center Midfielder",
+              "number": "8"
+            },
+            {
+              "name": "Mateo Seoane",
+              "position": "Center Left Midfielder",
+              "number": "18"
+            },
+            {
+              "name": "Ignacio Miramon",
+              "position": "Center Right Midfielder",
+              "number": "5"
+            },
+            {
+              "name": "Agustín Auzmendi",
+              "position": "Center Left Forward",
+              "number": "29"
+            },
+            {
+              "name": "Marcelo Torres",
+              "position": "Center Right Forward",
+              "number": "32"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "espn:arg.copa:401932277",
@@ -1363,7 +1503,7 @@
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
       "homeGoals": 0,
       "awayGoals": 0,
-      "venue": "Estadio por confirmar",
+      "venue": "Gigante de Arroyito",
       "broadcasts": [],
       "goals": [],
       "clock": ""
