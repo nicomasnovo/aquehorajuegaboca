@@ -24,7 +24,7 @@ jobs:
     uses: ./.github/workflows/update-boca.yml
   deploy:
     needs: sync
-    if: ${{ always() && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name != 'workflow_run' && needs.sync.result == 'success')) }}
+    if: ${{ always() && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name != 'workflow_run' && (needs.sync.result == 'success' || needs.sync.result == 'failure'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -41,6 +41,26 @@ jobs:
         run: corepack enable
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
+      - name: Advertir fallo de sincronización
+        if: needs.sync.result == 'failure'
+        run: echo "::warning::Falló la sincronización; se publicará el último snapshot válido."
+      - name: Validar datos antes de publicar
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const data = JSON.parse(readFileSync('public/data/boca.json', 'utf8'));
+          const status = JSON.parse(readFileSync('public/data/sync-status.json', 'utf8'));
+          if (data.schemaVersion !== 1 ||
+              !['API-Football', 'ESPN (API no oficial)'].includes(data.source) ||
+              ![5, 451].includes(data.teamId) ||
+              !Number.isInteger(data.season) ||
+              !Array.isArray(data.fixtures) || !data.fixtures.length ||
+              !Array.isArray(data.competitions) ||
+              !Number.isFinite(Date.parse(data.updatedAt)) ||
+              typeof status.ok !== 'boolean') {
+            throw new Error('Snapshot inválido: publicación bloqueada.');
+          }
+          NODE
       - name: Generar aplicación estática para GitHub Pages
         env:
           GITHUB_PAGES: 'true'
