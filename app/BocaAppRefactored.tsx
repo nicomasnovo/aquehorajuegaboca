@@ -253,6 +253,7 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
             <span className="dot" /> Azul y oro. Todos los días.
           </p>
           <p>Proyecto independiente hecho por hinchas para hinchas</p>
+          <p className="fineprint">Datos complementarios: <a href="https://sportscore.com/" target="_blank" rel="noreferrer">SportScore</a></p>
         </footer>
       </main>
 
