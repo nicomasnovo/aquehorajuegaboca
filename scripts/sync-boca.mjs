@@ -204,6 +204,47 @@ export async function enrichFixture(fixture,request=fetch){
 const sportscoreNames=name=>String(name??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(ca|club|atletico|mg|lp)\b/g,'').replace(/\s+/g,' ').trim();
 const sportscoreLeagues={1001:'argentina-division-1',1002:'copa-argentina',1003:'conmebol-copa-libertadores',1004:'conmebol-copa-sudamericana'};
 
+
+async function sportWidget(request,path){
+ const r=await request('https://sportscore.com/api/widget/'+path,{signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return r.json();
+}
+export function sportTables(body){
+ return (Array.isArray(body?.tables)?body.tables:[]).flatMap(t=>{
+  if(!Array.isArray(t.rows)||!t.rows.length)return [];
+  const num=v=>v!=null&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
+  const rows=t.rows.filter(r=>r.team&&r.team_slug&&num(r.pos)>0&&num(r.pts)!==null).map(r=>({rank:num(r.pos),teamId:r.team_slug==='boca-juniors'?5:'sportscore:'+r.team_slug,name:r.team,points:num(r.pts),played:num(r.p),goalDiff:num(r.gd)}));
+  return rows.length===t.rows.length?[{name:t.group||'Tabla',rows}]:[];
+ });
+}
+export function bracketWinner(body,season,now){
+ if(Number(body.season?.year??body.season)!==season)return null;
+ const finals=(body.rounds??[]).filter(r=>/^final$/i.test(r.name??''));
+ if(finals.length!==1||finals[0].matchups?.length!==1)return null;
+ const m=finals[0].matchups[0], date=Date.parse(m.time??m.date);
+ if(!Number.isFinite(date)||date>now.getTime()||!['home','away'].includes(m.winner)||!['finished','completed'].includes(m.status))return null;
+ const side=m.winner,slug=m[side+'_slug'];
+ if(!slug||!m[side])return null;
+ return {id:slug==='boca-juniors'?'5':'sportscore:'+slug,name:m[side],logo:m[side+'_logo']??null,wonAt:new Date(date).toISOString(),source:'SportScore'};
+}
+async function complementTablesAndTrophies(competitions,trophies,request,season,now){
+ for(const competition of competitions){
+  const slug=sportscoreLeagues[competition.id];
+  if(!slug||competition.tables?.length||competition.id===1002)continue;
+  try{
+   const body=await sportWidget(request,'standings/?sport=football&slug='+slug);
+   // Do not import a table of an unknown season.
+   if(Number(body.season?.year??body.season)!==season)continue;
+   const tables=sportTables(body);
+   if(tables.length){competition.tables=tables;competition.standingsAvailable=true;competition.standingsSource='SportScore';}
+  }catch(error){console.warn('SportScore standings:',error.message);}
+ }
+ if(!trophies.copaArgentina){
+  try{const winner=bracketWinner(await sportWidget(request,'bracket/?sport=football&slug=copa-argentina'),season,now);if(winner)trophies.copaArgentina=winner;}catch(error){console.warn('SportScore bracket:',error.message);}
+ }
+}
+
 export function mergeSportScoreMatches(fixtures,matches,season,now){
  const names=sportscoreNames;
  const score=v=>v!=null&&v!==''&&Number.isInteger(Number(v))&&Number(v)>=0?Number(v):null;
@@ -392,11 +433,26 @@ export async function sync({dir='public/data',now=new Date(),request=fetch,leagu
     competition.standingsAvailable=tables.length>0;
    }catch{ /* Keep fixture synchronization working when standings are unavailable. */ }
   }
+  if(sportMatches)await complementTablesAndTrophies(competitions,trophies,request,season,now);
   const data={trophies,schemaVersion:1,source:'ESPN (API no oficial)',season,teamId:5,updatedAt:now.toISOString(),fixtures,competitions};
   await atomic(dir+'/boca.json',data);
   await atomic(dir+'/sync-status.json',{...status,lastSuccessAt:data.updatedAt,ok:true,code:null,message:'Partidos y resultados actualizados desde ESPN.',requests,received:incoming.length,availableLeagues:[...supported],unavailableLeagues:unavailable});
   return data;
  }catch(error){
+  // A provider outage must not erase the last verified ESPN snapshot.
+  if(previous?.season===season&&Array.isArray(previous.fixtures)&&previous.fixtures.length){
+   try{
+    const matches=await sportScoreTeam(request);
+    const fixtures=structuredClone(previous.fixtures);
+    mergeSportScoreMatches(fixtures,matches,season,now);
+    if(JSON.stringify(fixtures)!==JSON.stringify(previous.fixtures)){
+     await enrichFromSportScore(fixtures,request,now,matches);
+     fixtures.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+     await atomic(dir+'/boca.json',{...previous,fixtures,updatedAt:now.toISOString()});
+     console.warn('SportScore fallback saved; ESPN remains unavailable.');
+    }
+   }catch(fallbackError){console.warn('SportScore fallback unavailable:',fallbackError.message);}
+  }
   const safe=error instanceof SyncError?error:new SyncError('SYNC_FAILED','Falló la sincronización. Se conserva el historial.');
   await atomic(dir+'/sync-status.json',{...status,ok:false,code:safe.code,message:safe.message});
   throw safe;
