@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {enrichFromSportScore,sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
+import {collectTrophies,enrichFromSportScore,sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
 const now=new Date('2026-11-15T13:00:00Z');
 const event={id:'401',date:'2026-11-20T22:00:00Z',status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'home',team:{id:'1',displayName:'Boca Juniors'},score:null},{homeAway:'away',team:{id:'2',displayName:'River Plate'},score:null}],venue:{fullName:'La Bombonera'}}]};
 const response=events=>({ok:true,json:async()=>({events})});
@@ -38,4 +38,11 @@ test('SportScore fills missing goals only for a matching completed fixture',asyn
  assert.equal(await enrichFromSportScore([other],request,now),0);
  assert.deepEqual(other.goals,[]);
  assert.equal(await enrichFromSportScore([other],async()=>{throw Error('offline')},now),0);
+});
+
+test('collects a non-Boca champion only from a confirmed final',()=>{
+ const e={date:'2026-11-14T22:00:00Z',season:{year:2026},competitions:[{type:{text:'Clausura Final'},status:{type:{completed:true}},competitors:[{winner:true,team:{id:'9',displayName:'Banfield',logo:'https://example.com/crest.png'}},{winner:false,team:{id:'5',displayName:'Boca Juniors'}}]}]};
+ assert.equal(collectTrophies([e],'arg.1',2026,now).clausura.name,'Banfield');
+ e.competitions[0].type.text='Clausura Semifinal';
+ assert.deepEqual(collectTrophies([e],'arg.1',2026,now),{});
 });
