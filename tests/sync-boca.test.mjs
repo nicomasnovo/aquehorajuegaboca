@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
+import {enrichFromSportScore,sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
 const now=new Date('2026-11-15T13:00:00Z');
 const event={id:'401',date:'2026-11-20T22:00:00Z',status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'home',team:{id:'1',displayName:'Boca Juniors'},score:null},{homeAway:'away',team:{id:'2',displayName:'River Plate'},score:null}],venue:{fullName:'La Bombonera'}}]};
 const response=events=>({ok:true,json:async()=>({events})});
@@ -25,4 +25,17 @@ test('standings preserve actual rank and Boca beyond the first ten',()=>{
  assert.equal(tables[0].rows.length,14);
  assert.equal(tables[0].rows.at(-1).rank,14);
  assert.equal(tables[0].rows.at(-1).name,'Boca Juniors');
+});
+
+test('SportScore fills missing goals only for a matching completed fixture',async()=>{
+ const f={status:'FT',date:'2026-11-14T22:00:00Z',leagueId:1002,home:'Banfield',away:'Boca Juniors',homeGoals:0,awayGoals:1,goals:[]};
+ const m={status:'finished',time:f.date,competition_slug:'copa-argentina',home:'CA Banfield',away:'Boca Juniors',home_score:'0',away_score:'1',url:'/football/match/example/abc123/'};
+ const request=async url=>({ok:true,json:async()=>url.includes('/team/')?{matches:[m]}:{match:{...m,incidents:[{is_goal:true,side:'away',player:'Merentiel',time:81}]}}});
+ assert.equal(await enrichFromSportScore([f],request,now),1);
+ assert.equal(f.goals[0].player,'Merentiel');
+ assert.equal(await enrichFromSportScore([f],request,now),0);
+ const other={...f,goals:[],awayGoals:2};
+ assert.equal(await enrichFromSportScore([other],request,now),0);
+ assert.deepEqual(other.goals,[]);
+ assert.equal(await enrichFromSportScore([other],async()=>{throw Error('offline')},now),0);
 });
