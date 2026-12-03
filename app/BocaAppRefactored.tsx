@@ -44,7 +44,7 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
   const [gameFilter, setGameFilter] = useState('Todos');
 
   // Datos
-  const { data, status, loading, error, champion } = useBocaData();
+  const { data, status, loading, error, champion, cached } = useBocaData();
   const timeZone = useTimezone();
   const now = useClock(30000);
   const { isStandalone, deferredInstall, requestInstall } = useInstallPrompt();
@@ -242,6 +242,7 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
           </div>
         )}
 
+        {cached && error && <p className="notice" role="status">Sin actualización disponible. Mostrando la última carga guardada.</p>}
         {/* Footer principal */}
         <footer>
           <p>¿A QUÉ HORA JUEGA BOCA?</p>
