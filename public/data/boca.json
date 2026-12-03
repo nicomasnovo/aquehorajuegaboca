@@ -1,9 +1,18 @@
 {
+  "trophies": {
+    "copaArgentina": {
+      "id": "5",
+      "name": "Boca Juniors",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+      "wonAt": "2026-12-02T23:00:00.000Z",
+      "source": "ESPN"
+    }
+  },
   "schemaVersion": 1,
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-03T17:06:08.452Z",
+  "updatedAt": "2026-12-03T17:17:20.858Z",
   "fixtures": [
     {
       "id": "espn:arg.1:401841594",
