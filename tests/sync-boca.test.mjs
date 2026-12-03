@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {collectTrophies,enrichFromSportScore,sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
+import {mergeSportScoreMatches,sportTables,bracketWinner,collectTrophies,enrichFromSportScore,sync,normalizeEvents,normalizeStandings,displayTeamName,LEAGUES} from '../scripts/sync-boca.mjs';
 const now=new Date('2026-11-15T13:00:00Z');
 const event={id:'401',date:'2026-11-20T22:00:00Z',status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'home',team:{id:'1',displayName:'Boca Juniors'},score:null},{homeAway:'away',team:{id:'2',displayName:'River Plate'},score:null}],venue:{fullName:'La Bombonera'}}]};
 const response=events=>({ok:true,json:async()=>({events})});
@@ -45,4 +45,16 @@ test('collects a non-Boca champion only from a confirmed final',()=>{
  assert.equal(collectTrophies([e],'arg.1',2026,now).clausura.name,'Banfield');
  e.competitions[0].type.text='Clausura Semifinal';
  assert.deepEqual(collectTrophies([e],'arg.1',2026,now),{});
+});
+
+test('SportScore preserves confirmed ESPN results and adds missing matches',()=>{
+ const f={id:'espn:arg.1:1',leagueId:1001,date:'2026-11-14T22:00:00Z',home:'Boca Juniors',away:'Banfield',status:'FT',homeGoals:2,awayGoals:0};
+ const m={competition_slug:'argentina-division-1',time:f.date,home:f.home,away:f.away,home_slug:'boca-juniors',away_slug:'banfield',status:'finished',home_score:'1',away_score:'0',url:'/football/match/example/abc123/'};
+ const fixtures=[f];mergeSportScoreMatches(fixtures,[m],2026,now);assert.equal(fixtures.length,1);assert.equal(f.homeGoals,2);
+ mergeSportScoreMatches(fixtures,[{...m,time:'2026-11-20T22:00:00Z',status:'upcoming',url:'/football/match/example/def456/'}],2026,now);assert.equal(fixtures.length,2);
+});
+test('SportScore tables normalize numeric values',()=>{assert.equal(sportTables({tables:[{group:'A',rows:[{pos:1,team:'Boca Juniors',team_slug:'boca-juniors',pts:30,p:15,gd:10}]}]})[0].rows[0].points,30);});
+test('SportScore bracket rejects unverified season and accepts completed final',()=>{
+ const body={season:2026,rounds:[{name:'Final',matchups:[{time:'2026-11-14T22:00:00Z',status:'finished',winner:'home',home:'Banfield',home_slug:'banfield'}]}]};
+ assert.equal(bracketWinner(body,2026,now).name,'Banfield');assert.equal(bracketWinner({...body,season:undefined},2026,now),null);
 });
