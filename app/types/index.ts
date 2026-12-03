@@ -80,7 +80,10 @@ export type Competition = {
   tables: Table[];
 };
 
+export type TrophyChampion = { id: string; name: string; logo?: string | null; wonAt?: string; source?: string };
+
 export type Snapshot = {
+  trophies?: Record<string, TrophyChampion>;
   schemaVersion: number;
   source: string;
   season: number;
