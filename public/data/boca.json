@@ -3,7 +3,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-02T06:16:31.466Z",
+  "updatedAt": "2026-12-03T01:44:18.421Z",
   "fixtures": [
     {
       "id": "espn:arg.1:401841594",
@@ -1467,8 +1467,8 @@
     {
       "id": "espn:arg.copa:401932277",
       "date": "2026-12-02T23:00Z",
-      "status": "NS",
-      "statusLabel": "Programado",
+      "status": "FT",
+      "statusLabel": "Full Time",
       "leagueId": 1002,
       "season": 2026,
       "cup": "Copa Argentina",
@@ -1479,7 +1479,7 @@
       "awayId": "7764",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
-      "homeGoals": 0,
+      "homeGoals": 3,
       "awayGoals": 0,
       "venue": "'Estadio Único Madre de Ciudades",
       "broadcasts": [],
@@ -1488,7 +1488,7 @@
     },
     {
       "id": "espn:arg.1:401937487",
-      "date": "2026-12-06T20:00Z",
+      "date": "2026-12-07T01:00Z",
       "status": "NS",
       "statusLabel": "Programado",
       "leagueId": 1001,
