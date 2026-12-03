@@ -343,7 +343,7 @@ export function HomePage({
           )}
         </section>
       </div>
-      <TrophyDiagram />
+      <TrophyDiagram season={currentYear} champions={data?.season === currentYear ? data.trophies : undefined} />
     </>
   );
 }
