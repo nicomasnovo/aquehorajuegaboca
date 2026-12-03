@@ -1,3 +1,4 @@
+import { TrophyDiagram } from '../components/TrophyDiagram';
 // Página de inicio con próximo partido y último resultado
 
 import { ArrowUpRight, Info, MapPin, CalendarDays } from 'lucide-react';
@@ -342,6 +343,7 @@ export function HomePage({
           )}
         </section>
       </div>
+      <TrophyDiagram />
     </>
   );
 }
