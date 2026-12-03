@@ -19,8 +19,12 @@ concurrency:
   group: boca-pages-deploy
   cancel-in-progress: false
 jobs:
+  sync:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/update-boca.yml
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: sync
+    if: ${{ always() && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name != 'workflow_run' && needs.sync.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
