@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const root = 'out';
 async function walk(dir) {
   const entries = await readdir(join(root, dir), {withFileTypes:true});
-  const files = await Promise.all(entries.map(e => e.isDirectory() ? walk(join(dir,e.name)) : join(dir,e.name)));
+  const files = await Promise.all(entries.map(e => e.isDirectory() ? walk(join(dir,e.name).replaceAll('\\\\','/')) : join(dir,e.name)));
   return files.flat();
 }
 const files = (await walk('')).filter(p => /^(?:_next\/static\/|images\/)/.test(p) || /^(?:index|calendario|competiciones)\.html$/.test(p) || /^(?:calendario|competiciones)\/index\.html$/.test(p) || p === 'manifest.webmanifest' || p === 'data-config.json').sort();
