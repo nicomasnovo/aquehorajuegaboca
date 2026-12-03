@@ -240,8 +240,9 @@ async function complementTablesAndTrophies(competitions,trophies,request,season,
    if(tables.length){competition.tables=tables;competition.standingsAvailable=true;competition.standingsSource='SportScore';}
   }catch(error){console.warn('SportScore standings:',error.message);}
  }
- if(!trophies.copaArgentina){
-  try{const winner=bracketWinner(await sportWidget(request,'bracket/?sport=football&slug=copa-argentina'),season,now);if(winner)trophies.copaArgentina=winner;}catch(error){console.warn('SportScore bracket:',error.message);}
+ for(const [key,slug] of Object.entries({copaArgentina:'copa-argentina',apertura:'argentina-apertura',clausura:'argentina-clausura',trofeo:'argentina-trofeo-de-campeones',supercopa:'argentina-supercopa',internacional:'argentina-supercopa-internacional'})){
+  if(trophies[key]?.logo)continue;
+  try{const winner=bracketWinner(await sportWidget(request,'bracket/?sport=football&slug='+slug),season,now);if(winner&&(!trophies[key]||sportscoreNames(trophies[key].name)===sportscoreNames(winner.name)))trophies[key]=trophies[key]?{...trophies[key],logo:winner.logo}:winner;}catch(error){console.warn('SportScore bracket:',error.message);}
  }
 }
 
@@ -279,7 +280,7 @@ async function sportScoreTeam(request){
 }
 
 export async function enrichFromSportScore(fixtures,request=fetch,now=new Date(),teamMatches){
- const candidates=fixtures.filter(f=>f.status==='FT'&&Date.parse(f.date)>now.getTime()-30*86400000&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&f.homeGoals+f.awayGoals>0&&!f.goals?.length&&sportscoreLeagues[f.leagueId]).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
+ const candidates=fixtures.filter(f=>f.status==='FT'&&Date.parse(f.date)>now.getTime()-30*86400000&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&((f.homeGoals+f.awayGoals>0&&!f.goals?.length)||!f.stats)&&sportscoreLeagues[f.leagueId]).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
  if(!candidates.length)return 0;
  let enriched=0;
  const get=async(path)=>{
@@ -299,7 +300,20 @@ export async function enrichFromSportScore(fixtures,request=fetch,now=new Date()
    try{
     const detail=await get('match/?sport=football&id='+encodeURIComponent(id));
     const m=detail.match;
-    if(!matchesFixture(m,f)||!Array.isArray(m.incidents))continue;
+    if(!matchesFixture(m,f))continue;
+    if(m.stats&&typeof m.stats==='object'&&!Array.isArray(m.stats)){
+     const keys={possession:'possession',shots:'shots',shotsOnTarget:'shots_on_target',corners:'corners',fouls:'fouls',yellowCards:'yellow_cards',redCards:'red_cards'};
+     for(const side of ['home','away']){
+      const stats={...f.stats?.[side]};
+      for(const [key,providerKey] of Object.entries(keys)){
+       const raw=m.stats[side]?.[providerKey];
+       const value=raw==null||raw===''?NaN:Number(String(raw).replace(/%$/,''));
+       if(stats[key]==null&&Number.isFinite(value)&&value>=0&&(key!=='possession'||value<=100))stats[key]=value;
+      }
+      if(Object.keys(stats).length)f.stats={...f.stats,[side]:stats};
+     }
+    }
+    if(f.goals?.length||!Array.isArray(m.incidents))continue;
     const goals=m.incidents.filter(i=>i.is_goal===true&&['home','away'].includes(i.side)&&typeof i.player==='string'&&i.player.trim()&&Number.isInteger(i.time)&&i.time>=0).map(i=>({team:i.side,player:i.player.trim(),minute:String(i.time),type:i.type||'Goal'}));
     if(goals.filter(g=>g.team==='home').length!==f.homeGoals||goals.filter(g=>g.team==='away').length!==f.awayGoals)continue;
     f.goals=goals;
@@ -428,6 +442,14 @@ export async function sync({dir='public/data',now=new Date(),request=fetch,leagu
     if(!response.ok)continue;
     const body=await response.json();
     if(body?.season?.year!=null&&Number(body.season.year)!==season)continue;
+    if(league.id===1001){
+     for(const group of body.children??[]){
+      if(!/tabla anual|annual table|aggregate table/i.test(group.name??group.displayName??'')||group.status?.type?.completed!==true)continue;
+      const winner=group.standings?.entries?.find(e=>e.stats?.some(s=>['rank','position'].includes(s.name)&&Number(s.value)===1));
+      const t=winner?.team;
+      if(t?.id&&displayTeamName(t))trophies.ligaAnual={id:String(t.id),name:displayTeamName(t),logo:t.logos?.[0]?.href??t.logo??null,source:'ESPN'};
+     }
+    }
     const tables=normalizeStandings(body);
     competition.tables=tables;
     competition.standingsAvailable=tables.length>0;
