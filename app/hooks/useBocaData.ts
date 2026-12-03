@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Snapshot, Status } from '../types';
+import { readSnapshot, saveSnapshot, validSnapshot, validChampion } from '../utils/snapshot-cache.mjs';
 import type { Champion } from '../components/ChampionBanner';
 
 interface UseBocaDataReturn {
@@ -9,6 +10,7 @@ interface UseBocaDataReturn {
   champion: Champion | null;
   status: Status | null;
   loading: boolean;
+  cached: boolean;
   error: string;
   refresh: () => Promise<void>;
 }
@@ -40,6 +42,7 @@ export function useBocaData(): UseBocaDataReturn {
   const [champion, setChampion] = useState<Champion | null>(null);
   const [data, setData] = useState<Snapshot | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
+  const [cached, setCached] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -54,6 +57,14 @@ export function useBocaData(): UseBocaDataReturn {
     setError('');
 
     try {
+      let previous: {data: Snapshot; status: Status; champion: Champion | null} | null = null;
+      try { previous = readSnapshot(window.localStorage); } catch { /* storage unavailable */ }
+      if (previous) {
+        setData(current => current && Date.parse(current.updatedAt || '') > Date.parse(previous!.data.updatedAt || '') ? current : previous!.data);
+        setStatus(previous.status);
+        setChampion(validChampion(previous.champion) ? previous.champion : null);
+        setCached(true);
+      }
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
       const version = Date.now();
@@ -80,22 +91,16 @@ export function useBocaData(): UseBocaDataReturn {
 
       const [d, s] = await Promise.all([dataRes.json(), statusRes.json()]) as [Snapshot, Status];
 
-      // Validar esquema básico
-      if (
-        d.schemaVersion !== 1 ||
-        !['API-Football', 'ESPN (API no oficial)'].includes(d.source) ||
-        ![5, 451].includes(d.teamId) ||
-        !Number.isInteger(d.season) ||
-        !Array.isArray(d.fixtures) ||
-        !Array.isArray(d.competitions) ||
-        typeof s.ok !== 'boolean'
-      ) {
-        throw new Error('Los JSON recibidos no tienen el formato esperado.');
+      if (!validSnapshot(d, s)) throw new Error('Los JSON recibidos no tienen el formato esperado.');
+      if (previous && Date.parse(previous.data.updatedAt || '') > Date.parse(d.updatedAt || '')) {
+        throw new Error('Se conserva una carga local más reciente.');
       }
-
+      const nextChampion = validChampion(championValue) ? championValue : null;
       setData(d);
       setStatus(s);
-      if (championValue && typeof championValue.id === 'string' && typeof championValue.competition === 'string' && typeof championValue.confirmed === 'boolean') setChampion(championValue);
+      setChampion(nextChampion);
+      setCached(false);
+      try { saveSnapshot(window.localStorage, {data: d, status: s, champion: nextChampion}); } catch { /* storage unavailable */ }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudieron cargar los datos.');
     } finally {
@@ -109,15 +114,18 @@ export function useBocaData(): UseBocaDataReturn {
     const onResume = () => {
       if (!document.hidden && Date.now() - lastAttempt.current >= 10000) void refresh();
     };
+    const onOnline = () => { void refresh(); };
+    window.addEventListener('online', onOnline);
     window.addEventListener('focus', onResume);
     window.addEventListener('pageshow', onResume);
     document.addEventListener('visibilitychange', onResume);
     return () => {
+      window.removeEventListener('online', onOnline);
       window.removeEventListener('focus', onResume);
       window.removeEventListener('pageshow', onResume);
       document.removeEventListener('visibilitychange', onResume);
     };
   }, [refresh]);
 
-  return { data, status, loading, error, refresh, champion };
+  return { data, status, loading, error, refresh, champion, cached };
 }

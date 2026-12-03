@@ -67,6 +67,8 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /aquehorajuegaboca
         run: |
           pnpm exec next build
+          node scripts/build-offline.mjs
+          test -f out/sw.js
           touch out/.nojekyll
           test -f out/index.html
           test -f out/data/boca.json

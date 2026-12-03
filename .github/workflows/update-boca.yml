@@ -25,7 +25,7 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
       - name: Verificar el sincronizador
-        run: node --test tests/sync-boca.test.mjs
+        run: node --test tests/*.test.mjs
       - name: 'Consultar ESPN: próximos partidos y resultados'
         id: sync
         continue-on-error: true
