@@ -3,7 +3,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-03T01:44:18.421Z",
+  "updatedAt": "2026-12-03T01:57:16.845Z",
   "fixtures": [
     {
       "id": "espn:arg.1:401841594",
@@ -1483,8 +1483,167 @@
       "awayGoals": 0,
       "venue": "'Estadio Único Madre de Ciudades",
       "broadcasts": [],
-      "goals": [],
-      "clock": ""
+      "goals": [
+        {
+          "team": "home",
+          "player": "Sebastián Villa",
+          "minute": "19'",
+          "type": "Goal"
+        },
+        {
+          "team": "home",
+          "player": "Alan Velasco",
+          "minute": "81'",
+          "type": "Goal"
+        },
+        {
+          "team": "home",
+          "player": "Adam Bareiro",
+          "minute": "90'+4'",
+          "type": "Goal"
+        }
+      ],
+      "clock": "",
+      "stats": {
+        "home": {
+          "possession": 61.4,
+          "shots": 5,
+          "shotsOnTarget": 3,
+          "corners": 6,
+          "fouls": 9,
+          "yellowCards": 3,
+          "redCards": 0
+        },
+        "away": {
+          "possession": 38.6,
+          "shots": 17,
+          "shotsOnTarget": 2,
+          "corners": 4,
+          "fouls": 13,
+          "yellowCards": 5,
+          "redCards": 1
+        }
+      },
+      "lineups": {
+        "home": {
+          "starters": [
+            {
+              "name": "Álvaro Montero",
+              "position": "Goalkeeper",
+              "number": "1"
+            },
+            {
+              "name": "Facundo Herrera",
+              "position": "Center Left Defender",
+              "number": "42"
+            },
+            {
+              "name": "Lautaro Di Lollo",
+              "position": "Center Right Defender",
+              "number": "2"
+            },
+            {
+              "name": "Lautaro Blanco",
+              "position": "Left Back",
+              "number": "3"
+            },
+            {
+              "name": "Leandro Lozano",
+              "position": "Right Back",
+              "number": "17"
+            },
+            {
+              "name": "Leandro Paredes",
+              "position": "Center Midfielder",
+              "number": "5"
+            },
+            {
+              "name": "Milton Delgado",
+              "position": "Left Midfielder",
+              "number": "18"
+            },
+            {
+              "name": "Santiago Ascacibar",
+              "position": "Right Midfielder",
+              "number": "25"
+            },
+            {
+              "name": "Miguel Merentiel",
+              "position": "Forward",
+              "number": "16"
+            },
+            {
+              "name": "Tomás Aranda",
+              "position": "Left Forward",
+              "number": "10"
+            },
+            {
+              "name": "Sebastián Villa",
+              "position": "Right Forward",
+              "number": "22"
+            }
+          ]
+        },
+        "away": {
+          "starters": [
+            {
+              "name": "Juan Pablo Cozzani",
+              "position": "Goalkeeper",
+              "number": "30"
+            },
+            {
+              "name": "Víctor Cuesta",
+              "position": "Center Left Defender",
+              "number": "31"
+            },
+            {
+              "name": "Ignacio Vázquez",
+              "position": "Center Right Defender",
+              "number": "13"
+            },
+            {
+              "name": "Tomas Silva",
+              "position": "Left Back",
+              "number": "3"
+            },
+            {
+              "name": "Agustín Lagos",
+              "position": "Right Back",
+              "number": "4"
+            },
+            {
+              "name": "Maximiliano Amarfil",
+              "position": "Attacking Midfielder",
+              "number": "15"
+            },
+            {
+              "name": "Pablo Thomaz",
+              "position": "Left Midfielder",
+              "number": "26"
+            },
+            {
+              "name": "Martín Barrios",
+              "position": "Right Midfielder",
+              "number": "24"
+            },
+            {
+              "name": "Gonzalo Lencina",
+              "position": "Forward",
+              "number": "99"
+            },
+            {
+              "name": "Nicolas Retamar",
+              "position": "Attacking Midfielder Left",
+              "number": "43"
+            },
+            {
+              "name": "Guido Mainero",
+              "position": "Attacking Midfielder Right",
+              "number": "7"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "espn:arg.1:401937487",
