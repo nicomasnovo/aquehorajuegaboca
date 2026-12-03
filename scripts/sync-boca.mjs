@@ -245,7 +245,7 @@ export async function sync({dir='public/data',now=new Date(),request=fetch,leagu
   if(!incoming.length)throw new SyncError('EMPTY_RESPONSE','No se encontraron partidos de Boca en las competiciones consultadas. Se conserva el historial.');
   const history=Array.isArray(previous?.fixtures)?previous.fixtures.filter(f=>f&&f.id!=null):[];
   const byId=new Map(history.map(f=>[String(f.id),f]));
-  for(const f of incoming){const prior=byId.get(String(f.id));byId.set(String(f.id),{...prior,...f,round:f.round||prior?.round||''});}
+  for(const f of incoming){const prior=byId.get(String(f.id));byId.set(String(f.id),{...prior,...f,round:f.round||prior?.round||'',goals:f.goals?.length?f.goals:(prior?.goals??f.goals)});}
   // Normalize previously saved ESPN fixtures too, without changing unrelated team names.
   for(const f of byId.values()){
    if(String(f.id).startsWith('espn:')){
@@ -259,7 +259,8 @@ export async function sync({dir='public/data',now=new Date(),request=fetch,leagu
   // Limitar a máximo 5 partidos por corrida para no saturar la API
   const thirtyDaysAgo=Date.now()-30*86400000;
   const toEnrich=fixtures
-   .filter(f=>f.status==='FT' && Date.parse(f.date)>thirtyDaysAgo && (!f.stats || (f.goals && f.goals.length===0)))
+   .filter(f=>f.status==='FT' && Date.parse(f.date)>thirtyDaysAgo && (!f.stats || ((Number(f.homeGoals)+Number(f.awayGoals)>0) && !f.goals?.length)))
+   .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
    .slice(0,5);
 
   if(toEnrich.length>0){
