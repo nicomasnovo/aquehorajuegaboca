@@ -30,11 +30,14 @@ jobs:
         id: sync
         continue-on-error: true
         run: node scripts/sync-boca.mjs
+      - name: Detectar campeonato
+        if: steps.sync.outcome == 'success'
+        run: node scripts/detect-champion.mjs
       - name: Guardar JSON y estado
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/data/boca.json public/data/sync-status.json
+          git add public/data/boca.json public/data/sync-status.json public/data/champion.json
           if ! git diff --cached --quiet; then
             git commit -m 'Actualizar datos de Boca y estado de sincronización'
             git push origin HEAD

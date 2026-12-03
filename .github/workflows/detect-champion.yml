@@ -1,12 +1,10 @@
 name: Detectar campeonato de Boca
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/15 * * * *'
 permissions:
   contents: write
 concurrency:
-  group: boca-champion
+  group: boca-data
   cancel-in-progress: false
 jobs:
   detect:
