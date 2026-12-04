@@ -40,7 +40,12 @@ jobs:
           git add public/data/boca.json public/data/sync-status.json public/data/champion.json
           if ! git diff --cached --quiet; then
             git commit -m 'Actualizar datos de Boca y estado de sincronización'
-            git push origin HEAD
+            for attempt in 1 2 3; do
+              if git push origin HEAD; then exit 0; fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              git pull --rebase origin "${{ github.event.repository.default_branch }}"
+              sleep "$((attempt * 2))"
+            done
           fi
       - name: Marcar fallo de API sin borrar la última carga válida
         if: steps.sync.outcome == 'failure'
