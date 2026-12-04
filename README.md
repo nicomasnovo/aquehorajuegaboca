@@ -1,85 +1,83 @@
 # ¿A qué hora juega Boca?
 
-Web para consultar próximos partidos, resultados e historial acumulativo de Boca Juniors en la Liga Argentina, Copa Argentina y Copa Libertadores.
+Proyecto independiente hecho por hinchas para hinchas. Consultá próximos partidos, resultados, calendario, competiciones, posiciones y trofeos de Boca Juniors.
 
-## Estructura del proyecto
+**Web:** https://nicomasnovo.github.io/aquehorajuegaboca/
 
-```
-app/
-├── types/           # Tipos TypeScript del dominio
-├── constants/       # Constantes y configuración
-├── utils/           # Funciones puras (date, match, calendar, mood)
-├── hooks/           # Hooks personalizados de React
-├── components/      # Componentes reutilizables (Badge, TeamCrest, etc.)
-│   └── modals/      # Modales (Calendar, Competition, Install)
-├── pages/           # Vistas completas (Home, Calendar, Competitions)
-├── BocaApp.tsx      # Componente principal (coordinación)
-└── page.tsx         # Entry points por ruta
-```
+## Arquitectura
 
-## Cómo funciona
+Next.js, React y TypeScript. Exportación estática en GitHub Pages, sin servidor propio ni base de datos.
 
-- **Proveedor actual:** endpoints JSON públicos **no oficiales** de ESPN (`site.api.espn.com`). No requieren API key ni registro. **No son una API oficial para desarrolladores:** pueden cambiar, bloquear consultas, omitir torneos o dejar de funcionar sin aviso.
-- **Actualización:** GitHub Actions ejecuta `.github/workflows/update-boca.yml` cada 6 horas o manualmente.
-- **Sincronización:** `scripts/sync-boca.mjs` consulta tres competiciones en ventanas de fechas, filtra encuentros de Boca y normaliza horarios, estado y goles.
-- **Persistencia:** combina los eventos nuevos por ID con `public/data/boca.json` y realiza un commit. El JSON es el **historial acumulativo del proyecto**, no una base histórica completa garantizada.
-- **Publicación:** el Action ejecuta `pnpm exec next build` con exportación estática y publica la aplicación completa (`out/`) junto con los JSON en GitHub Pages, bajo `/aquehorajuegaboca/`. La interfaz consume JSON, no consulta ESPN directamente.
-- **Fallos:** ante respuestas inválidas, ausencia de encuentros o errores HTTP, se conserva el último `boca.json` válido y se registra el fallo en `sync-status.json`. El Action puede quedar rojo aun cuando publique el último snapshot.
-
-## Dependencias externas y riesgos
-
-| Componente | Dependencia | Riesgo |
-|---|---|---|
-| ESPN | API pública **no oficial** sin SLA ni contrato de estabilidad | Cambios de URL, formato, cobertura, límites o bloqueo |
-| GitHub Actions | Ejecución programada cada 6 h | Retrasos, fallos o suspensión |
-| GitHub Pages | Hosting de JSON | Requiere configuración de Pages; los datos publicados pueden ser públicos |
-| Repositorio GitHub | Historial `public/data/boca.json` | La retención depende de conservar el repositorio y sus commits |
-
-**Cobertura no verificada en producción:** los slugs `arg.1`, `arg.copa` y `conmebol.libertadores` están configurados, pero no se garantiza que ESPN devuelva todos los partidos. El sincronizador busca desde 21 días atrás hasta aproximadamente 99 días adelante, en ventanas de 30 días. Un partido no descubierto dentro de esa ventana o una competición sin cobertura no entrará al historial. Los resultados se actualizan si ESPN vuelve a incluir ese partido dentro de las ventanas consultadas. **Las tablas de posiciones no se sincronizan todavía**; se conservan las existentes si las hubiera.
-
-## Puesta en marcha
-
-1. En **Settings → Pages**, configurar **Source: GitHub Actions** y permisos para el entorno `github-pages`. Revisar compatibilidad de Pages con el plan y la visibilidad del repositorio.
-2. Ir a **Actions → Actualizar datos de Boca → Run workflow**.
-3. Verificar el log de pruebas y el paso de consulta ESPN. Revisar `public/data/sync-status.json`: `ok`, `checkedAt`, `requests`, `received` y `message`.
-4. Comprobar `public/data/boca.json` y la URL publicada por Pages.
-5. Verificar la web publicada en `https://nicomasnovo.github.io/aquehorajuegaboca/`. `public/data-config.json` puede mantener `baseUrl` vacío: la app utiliza `/aquehorajuegaboca/data` en Pages. **La web original creada en Sites es un despliegue distinto.**
-
-**No se requiere `API_FOOTBALL_KEY` ni `BOCA_SYNC_ENABLED`.** Si quedaron configurados de la integración anterior, ya no se usan; pueden eliminarse manualmente de GitHub Settings.
-
-## Pruebas
-
-```sh
-node --test tests/sync-boca.test.mjs
+```mermaid
+flowchart TD
+    E[ESPN] --> S[Sincronizador Node.js]
+    P[SportScore] --> S
+    S --> J[JSON en GitHub]
+    J --> W[Web Next.js]
+    J --> G[GitHub Pages: copia de respaldo]
+    G --> W
+    W --> C[localStorage: último snapshot]
+    SW[Service Worker: archivos estáticos] --> W
 ```
 
-Las pruebas usan respuestas simuladas. **Que pasen no confirma la cobertura real de ESPN**: comprobar el Action y el JSON después de ejecutarlo.
+ESPN es la fuente principal; SportScore complementa datos cuando se pueden verificar coincidencias. La web consulta los JSON del repositorio, no los proveedores directamente. Si falla esa lectura, intenta los JSON publicados en Pages y conserva la última carga válida.
 
 ## Desarrollo local
 
-Proyecto React/TypeScript con Vinext y Vite. Requiere Node 22.13+ y pnpm.
+Requisitos: Node.js 22.13+ y pnpm (versión declarada en package.json).
 
 ```sh
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+Abrir http://localhost:3000.
+
+```sh
+pnpm test
+pnpm lint
+```
+
+Para reproducir la exportación de Pages en una shell POSIX:
+
+```sh
+GITHUB_PAGES=true NEXT_PUBLIC_BASE_PATH=/aquehorajuegaboca pnpm build
+node scripts/build-offline.mjs
+```
+
+El resultado queda en `out/`. El modo offline requiere servir esa exportación bajo su base path, en HTTPS o localhost; no se activa en desarrollo.
+
+## Estructura
+
+| Ruta | Responsabilidad |
+|---|---|
+| app/BocaAppRefactored.tsx | Coordinación de vistas y navegación |
+| app/pages/ | Inicio, calendario y competiciones |
+| app/components/ | Componentes, trofeos, banner y registro PWA |
+| app/hooks/ | Datos, reloj, zona horaria e instalación |
+| app/utils/ | Utilidades y validación de caché |
+| scripts/ | Sincronización, campeonatos y generación offline |
+| public/data/ | Historial, estado y celebración |
+| tests/ | Pruebas con Node.js y respuestas simuladas |
+| .github/workflows/ | Automatización y publicación |
+
+## Actualización y publicación
+
+La sincronización programada se ejecuta una vez al día a las 09:00 UTC. Para actualizar manualmente, usar **Actions → Actualizar datos de Boca → Run workflow**. Un merge a master normalmente dispara la sincronización y publicación; no es necesario ejecutar otro Action manualmente.
+
+## Modo offline
+
+Después de una visita online exitosa y de instalarse el Service Worker, la aplicación puede abrir sus tres vistas sin conexión. Los archivos estáticos se guardan en Cache Storage y el último snapshot válido en localStorage. Al recuperar conexión intenta actualizar los datos. Los escudos externos pueden no estar disponibles offline.
+
 ## Documentación
 
-- [Decisiones de arquitectura (ADR)](docs/decisions/README.md)
-- [Plan de refactorización](docs/REFACTOR_PLAN.md)
-- [Configuración de datos](DATA_SETUP.md)
+- [Operación y solución de problemas](DATA_SETUP.md)
+- [Decisiones de arquitectura](docs/decisions/README.md)
+- [Plan histórico de refactorización](docs/REFACTOR_PLAN.md)
 
----
+## Alcance y limitaciones
 
-**Proyecto refactorizado el 2026-11-16:**
-- Código desacoplado en módulos independientes
-- Hooks personalizados para lógica reutilizable
-- Componentes separados y testeables
-- Validación de esquema y timeout en fetch
-- Eliminación de ~60 componentes UI no utilizados
+No es un servicio de resultados en tiempo real. Los proveedores son externos, sin garantía de cobertura ni estabilidad. El historial es acumulativo, no exhaustivo. Las posiciones, goles, estadísticas y campeones dependen de la información disponible y de las validaciones del sincronizador. Algunas competiciones son opcionales y el diagrama tiene valores de respaldo para 2026.
 
-## Aviso sobre datos
-
-Proyecto independiente, no afiliado a ESPN ni a Boca Juniors. Los horarios, resultados y competiciones dependen de fuentes externas y deben contrastarse con canales oficiales antes de tomar decisiones.
+Proyecto no afiliado a Boca Juniors, ESPN ni SportScore. Confirmar horarios y resultados con fuentes oficiales.
