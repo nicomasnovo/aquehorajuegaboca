@@ -51,7 +51,7 @@ export function useBocaData(): UseBocaDataReturn {
   const inFlight = useRef(false);
   const lastAttempt = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async function refresh(): Promise<void> {
     if (inFlight.current) return;
     inFlight.current = true;
     lastAttempt.current = Date.now();
@@ -105,6 +105,7 @@ export function useBocaData(): UseBocaDataReturn {
       setStatus(s);
       setChampion(nextChampion);
       setCached(false);
+      setError(navigator.onLine ? '' : 'Sin conexión');
       try { saveSnapshot(window.localStorage, {data: d, status: s, champion: nextChampion}); } catch { /* storage unavailable */ }
     } catch (e) {
       console.warn('Actualización de Boca no disponible:', e);
