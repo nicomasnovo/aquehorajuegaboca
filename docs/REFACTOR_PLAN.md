@@ -1,7 +1,9 @@
 # Plan de Refactorización — ¿A qué hora juega Boca?
 
 **Fecha:** 2026-11-16
-**Estado:** Pendiente de aprobación
+**Estado:** Histórico; propuesta original, no backlog vigente.
+
+> Este documento conserva el plan de noviembre. Varias propuestas fueron implementadas de otra manera o descartadas. Para la arquitectura actual consultar [README](../README.md) y [ADR](decisions/README.md).
 **Alcance:** Escalabilidad, mantenibilidad, seguridad
 
 ---
