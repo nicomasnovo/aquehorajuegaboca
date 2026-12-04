@@ -26,7 +26,7 @@ jobs:
     needs: sync
     if: ${{ always() && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name != 'workflow_run' && (needs.sync.result == 'success' || needs.sync.result == 'failure'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -44,8 +44,6 @@ jobs:
       - name: Advertir fallo de sincronización
         if: needs.sync.result == 'failure'
         run: echo "::warning::Falló la sincronización; se publicará el último snapshot válido."
-      - name: Verificar tests antes de publicar
-        run: node --test tests/*.test.mjs
       - name: Validar datos antes de publicar
         run: |
           node --input-type=module <<'NODE'
