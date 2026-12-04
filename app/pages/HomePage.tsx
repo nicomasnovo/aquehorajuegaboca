@@ -1,7 +1,7 @@
 import { TrophyDiagram } from '../components/TrophyDiagram';
 // Página de inicio con próximo partido y último resultado
 
-import { ArrowUpRight, Info, MapPin, CalendarDays } from 'lucide-react';
+import { ArrowUpRight, MapPin, CalendarDays } from 'lucide-react';
 import type { Fixture, Snapshot, Status } from '../types';
 import { Badge } from '../components/Badge';
 import { TeamCrest } from '../components/TeamCrest';
@@ -29,7 +29,6 @@ interface HomePageProps {
   now: Date;
   timeZone: string;
   currentYear: number;
-  error: string;
   onNavigate: (tab: 'Inicio' | 'Calendario' | 'Competiciones') => void;
   route: (name: string) => string;
   onAddToCalendar: (fixture: Fixture) => void;
@@ -41,7 +40,6 @@ export function HomePage({
   now,
   timeZone,
   currentYear,
-  error,
   onNavigate,
   route,
   onAddToCalendar,
@@ -76,19 +74,6 @@ export function HomePage({
 
   return (
     <>
-      {(error ||
-        (status && !status.ok) ||
-        (data && data.season !== currentYear)) && (
-        <div className="notice" role="status">
-          <Info size={16} />
-          <span>
-            {error ||
-              (!status?.ok
-                ? status?.message
-                : 'Los datos no corresponden a la temporada actual.')}
-          </span>
-        </div>
-      )}
 
       {next ? (
         <section className="hero newHero">

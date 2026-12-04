@@ -69,6 +69,9 @@ jobs:
           pnpm exec next build
           node scripts/build-offline.mjs
           test -f out/sw.js
+          node --check out/sw.js
+          test -f out/calendario.html || test -f out/calendario/index.html
+          test -f out/competiciones.html || test -f out/competiciones/index.html
           touch out/.nojekyll
           test -f out/index.html
           test -f out/data/boca.json

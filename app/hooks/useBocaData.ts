@@ -46,10 +46,12 @@ export function useBocaData(): UseBocaDataReturn {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const latest = useRef<{data: Snapshot; status: Status; champion: Champion | null} | null>(null);
+  const retryOnReconnect = useRef(false);
   const inFlight = useRef(false);
   const lastAttempt = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async function refresh(): Promise<void> {
     if (inFlight.current) return;
     inFlight.current = true;
     lastAttempt.current = Date.now();
@@ -57,26 +59,25 @@ export function useBocaData(): UseBocaDataReturn {
     setError('');
 
     try {
-      let previous: {data: Snapshot; status: Status; champion: Champion | null} | null = null;
-      try { previous = readSnapshot(window.localStorage); } catch { /* storage unavailable */ }
+      let previous = latest.current;
+      try { const stored = readSnapshot(window.localStorage); if (stored && (!previous || Date.parse(stored.data.updatedAt || '') > Date.parse(previous.data.updatedAt || ''))) previous = stored; } catch { /* storage unavailable */ }
       if (previous) {
         setData(current => current && Date.parse(current.updatedAt || '') > Date.parse(previous!.data.updatedAt || '') ? current : previous!.data);
         setStatus(previous.status);
         setChampion(validChampion(previous.champion) ? previous.champion : null);
         setCached(true);
       }
+      if (!navigator.onLine) throw new Error('offline');
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
       const version = Date.now();
       // Cargar config
-      const configRes = await fetchWithTimeout(`${basePath}/data-config.json?v=${version}`);
-      if (!configRes.ok) {
-        throw new Error('No se pudo leer la configuración de datos.');
-      }
-      const config = await configRes.json() as { baseUrl?: string };
-      const base = (config.baseUrl || `${basePath}/data`).replace(/\/$/, '');
+      const localBase = `${basePath}/data`;
+      const config = await fetchWithTimeout(`${basePath}/data-config.json?v=${version}`).then(r => r.ok ? r.json() : null).catch(() => null) as {baseUrl?: string} | null;
+      const base = (config?.baseUrl || localBase).replace(/\/$/, '');
 
       // Cargar datos en paralelo
+      const load = async (base: string) => {
       const [dataRes, statusRes, championValue] = await Promise.all([
         fetchWithTimeout(`${base}/boca.json?v=${version}`),
         fetchWithTimeout(`${base}/sync-status.json?v=${version}`),
@@ -95,17 +96,24 @@ export function useBocaData(): UseBocaDataReturn {
       if (previous && Date.parse(previous.data.updatedAt || '') > Date.parse(d.updatedAt || '')) {
         throw new Error('Se conserva una carga local más reciente.');
       }
+      return {d,s,championValue};
+      };
+      const {d,s,championValue} = await load(base).catch(e => { if (base === localBase || !navigator.onLine) throw e; return load(localBase); });
       const nextChampion = validChampion(championValue) ? championValue : null;
+      latest.current = {data:d,status:s,champion:nextChampion};
       setData(d);
       setStatus(s);
       setChampion(nextChampion);
       setCached(false);
+      setError(navigator.onLine ? '' : 'Sin conexión');
       try { saveSnapshot(window.localStorage, {data: d, status: s, champion: nextChampion}); } catch { /* storage unavailable */ }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudieron cargar los datos.');
+      console.warn('Actualización de Boca no disponible:', e);
+      setError(navigator.onLine ? 'No se pudo actualizar la información.' : 'Sin conexión');
     } finally {
       inFlight.current = false;
       setLoading(false);
+      if (retryOnReconnect.current) { retryOnReconnect.current = false; void refresh(); }
     }
   }, []);
 
@@ -114,13 +122,16 @@ export function useBocaData(): UseBocaDataReturn {
     const onResume = () => {
       if (!document.hidden && Date.now() - lastAttempt.current >= 10000) void refresh();
     };
-    const onOnline = () => { void refresh(); };
+    const onOnline = () => { if (inFlight.current) retryOnReconnect.current = true; else void refresh(); };
+    const onOffline = () => { setError('Sin conexión'); };
     window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
     window.addEventListener('focus', onResume);
     window.addEventListener('pageshow', onResume);
     document.addEventListener('visibilitychange', onResume);
     return () => {
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
       window.removeEventListener('focus', onResume);
       window.removeEventListener('pageshow', onResume);
       document.removeEventListener('visibilitychange', onResume);

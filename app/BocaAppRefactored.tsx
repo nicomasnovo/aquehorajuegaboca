@@ -7,7 +7,7 @@
  * y gestiona el estado global de la aplicación.
  */
 import { useState, useEffect } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Info } from 'lucide-react';
 import { ChampionBanner } from './components/ChampionBanner';
 import type { CSSProperties } from 'react';
 import type { Fixture, Competition, Snapshot, Status } from './types';
@@ -44,7 +44,7 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
   const [gameFilter, setGameFilter] = useState('Todos');
 
   // Datos
-  const { data, status, loading, error, champion, cached } = useBocaData();
+  const { data, status, error, champion } = useBocaData();
   const timeZone = useTimezone();
   const now = useClock(30000);
   const { isStandalone, deferredInstall, requestInstall } = useInstallPrompt();
@@ -189,6 +189,11 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
         id="contenido-principal"
         className={activeTab === 'Inicio' ? 'homePage' : undefined}
       >
+        {(error || (status && !status.ok) || (data && data.season !== currentYear)) && (
+          <div className="notice" role="status"><Info size={16} /><span>
+            {error ? (data ? (error === 'Sin conexión' ? 'Sin conexión · Últimos datos disponibles' : 'Actualización no disponible · Últimos datos guardados') : (error === 'Sin conexión' ? 'Conectate a Internet para cargar los datos por primera vez.' : 'No se pudieron cargar los datos. Intentá nuevamente.')) : data && data.season !== currentYear ? 'Los datos no corresponden a la temporada actual.' : 'Actualización pendiente · Últimos datos disponibles'}
+          </span></div>
+        )}
         {activeTab === 'Inicio' && <ChampionBanner champion={champion} now={now} />}
         {activeTab === 'Inicio' && (
           <HomePage
@@ -197,7 +202,6 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
             now={now}
             timeZone={timeZone}
             currentYear={currentYear}
-            error={error}
             onNavigate={navigate}
             route={route}
             onAddToCalendar={setCalendarGame}
@@ -242,7 +246,6 @@ export default function BocaApp({ tab = 'Inicio' }: BocaAppProps) {
           </div>
         )}
 
-        {cached && error && <p className="notice" role="status">Sin actualización disponible. Mostrando la última carga guardada.</p>}
         {/* Footer principal */}
         <footer>
           <p>¿A QUÉ HORA JUEGA BOCA?</p>
