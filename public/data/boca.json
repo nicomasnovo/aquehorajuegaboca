@@ -12,7 +12,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-06T17:31:53.842Z",
+  "updatedAt": "2026-12-07T22:15:09.608Z",
   "fixtures": [
     {
       "id": "sportscore:3glrw7hng6nzqdy",
@@ -1699,8 +1699,8 @@
     {
       "id": "espn:arg.1:401937487",
       "date": "2026-12-07T01:00Z",
-      "status": "NS",
-      "statusLabel": "Programado",
+      "status": "FT",
+      "statusLabel": "Full Time",
       "leagueId": 1001,
       "season": 2026,
       "cup": "Liga Argentina",
@@ -1711,12 +1711,165 @@
       "awayId": "5",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
-      "homeGoals": 0,
+      "homeGoals": 2,
       "awayGoals": 0,
       "venue": "Gigante de Arroyito",
       "broadcasts": [],
-      "goals": [],
-      "clock": ""
+      "goals": [
+        {
+          "team": "home",
+          "player": "Ángel Di María",
+          "minute": "11'",
+          "type": "Penalty - Scored"
+        },
+        {
+          "team": "home",
+          "player": "Vicente Pizarro",
+          "minute": "50'",
+          "type": "Goal"
+        }
+      ],
+      "clock": "",
+      "stats": {
+        "home": {
+          "possession": 32.3,
+          "shots": 8,
+          "shotsOnTarget": 3,
+          "corners": 1,
+          "fouls": 9,
+          "yellowCards": 2,
+          "redCards": 0
+        },
+        "away": {
+          "possession": 67.7,
+          "shots": 18,
+          "shotsOnTarget": 3,
+          "corners": 7,
+          "fouls": 10,
+          "yellowCards": 4,
+          "redCards": 0
+        }
+      },
+      "lineups": {
+        "home": {
+          "starters": [
+            {
+              "name": "Axel Werner",
+              "position": "Goalkeeper",
+              "number": "1"
+            },
+            {
+              "name": "Agustín Sández",
+              "position": "Center Left Defender",
+              "number": "3"
+            },
+            {
+              "name": "Juan Giménez",
+              "position": "Center Right Defender",
+              "number": "24"
+            },
+            {
+              "name": "Alexis Soto",
+              "position": "Left Back",
+              "number": "33"
+            },
+            {
+              "name": "Emanuel Coronel",
+              "position": "Right Back",
+              "number": "32"
+            },
+            {
+              "name": "Ángel Di María",
+              "position": "Attacking Midfielder",
+              "number": "11"
+            },
+            {
+              "name": "Vicente Pizarro",
+              "position": "Left Midfielder",
+              "number": "20"
+            },
+            {
+              "name": "Franco Ibarra",
+              "position": "Right Midfielder",
+              "number": "5"
+            },
+            {
+              "name": "Enzo Copetti",
+              "position": "Forward",
+              "number": "22"
+            },
+            {
+              "name": "Jáminton Campaz",
+              "position": "Attacking Midfielder Left",
+              "number": "8"
+            },
+            {
+              "name": "Julián Fernández",
+              "position": "Attacking Midfielder Right",
+              "number": "18"
+            }
+          ]
+        },
+        "away": {
+          "starters": [
+            {
+              "name": "Álvaro Montero",
+              "position": "Goalkeeper",
+              "number": "1"
+            },
+            {
+              "name": "Facundo Herrera",
+              "position": "Center Left Defender",
+              "number": "42"
+            },
+            {
+              "name": "Lautaro Di Lollo",
+              "position": "Center Right Defender",
+              "number": "2"
+            },
+            {
+              "name": "Ayrton Costa",
+              "position": "Left Back",
+              "number": "32"
+            },
+            {
+              "name": "Leandro Lozano",
+              "position": "Right Back",
+              "number": "17"
+            },
+            {
+              "name": "Leandro Paredes",
+              "position": "Center Midfielder",
+              "number": "5"
+            },
+            {
+              "name": "Santiago Ascacibar",
+              "position": "Left Midfielder",
+              "number": "25"
+            },
+            {
+              "name": "Milton Delgado",
+              "position": "Right Midfielder",
+              "number": "18"
+            },
+            {
+              "name": "Miguel Merentiel",
+              "position": "Forward",
+              "number": "16"
+            },
+            {
+              "name": "Sebastián Villa",
+              "position": "Left Forward",
+              "number": "22"
+            },
+            {
+              "name": "Tomás Aranda",
+              "position": "Right Forward",
+              "number": "10"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "espn:conmebol.recopa:401936498",
