@@ -12,7 +12,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-07T22:15:09.608Z",
+  "updatedAt": "2026-12-08T20:59:46.477Z",
   "fixtures": [
     {
       "id": "sportscore:3glrw7hng6nzqdy",
@@ -1888,7 +1888,7 @@
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
       "homeGoals": 0,
       "awayGoals": 0,
-      "venue": "Estadio por confirmar",
+      "venue": "Alberto José Armando (La Bombonera)",
       "broadcasts": [],
       "goals": [],
       "clock": ""
