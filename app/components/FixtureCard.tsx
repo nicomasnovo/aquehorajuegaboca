@@ -27,7 +27,7 @@ export function FixtureCard({
   const proximity = !isFinished && hasConfirmedKickoff(fixture) ? daysUntil(fixture, now, timeZone) : '';
 
   return (
-    <article className="game upcomingGame" key={fixture.id}>
+    <article className={"game upcomingGame" + (fixture.dateConfirmed === false ? " estimatedFixture" : "")} key={fixture.id}>
       <div className="upcomingHeader">
         <span>
           {fixture.cup}
