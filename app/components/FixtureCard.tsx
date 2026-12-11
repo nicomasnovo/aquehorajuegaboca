@@ -35,7 +35,9 @@ export function FixtureCard({
         </span>
         <span className={'upcomingStatus' + (['Hoy', 'Mañana'].includes(proximity) ? ' upcomingSoon' : '')}>
           {state === 'scheduled'
-            ? ['Hoy', 'Mañana'].includes(proximity)
+            ? fixture.dateConfirmed === false
+              ? 'Fecha estimada'
+              : ['Hoy', 'Mañana'].includes(proximity)
               ? proximity
               : !hasConfirmedKickoff(fixture)
                 ? 'Horario pendiente'
@@ -61,11 +63,13 @@ export function FixtureCard({
         </div>
 
         <div className={'upcomingTime' + (isFinished ? ' resultDate' : '')}>
-          <strong>{isFinished ? '' : matchTime(fixture, timeZone)}</strong>
+          <strong>{isFinished ? '' : fixture.dateConfirmed === false ? 'Horario por confirmar' : matchTime(fixture, timeZone)}</strong>
           <span>
-            {hasConfirmedKickoff(fixture)
-              ? shortDate(fixture, timeZone)
-              : 'Fecha pendiente'}
+            {fixture.dateConfirmed === false
+              ? 'Fecha estimada: ' + shortDate(fixture, timeZone)
+              : hasConfirmedKickoff(fixture)
+                ? shortDate(fixture, timeZone)
+                : 'Fecha pendiente'}
           </span>
         </div>
       </div>
@@ -74,7 +78,7 @@ export function FixtureCard({
         <div className="upcomingVenue">
           <MapPin size={16} />
           <span>{fixture.venue}</span>
-          {showCalendarAction && !isFinished && !EXCLUDED_STATUSES.includes(fixture.status as any) && hasConfirmedKickoff(fixture) && (
+          {showCalendarAction && !isFinished && !EXCLUDED_STATUSES.includes(fixture.status as any) && fixture.dateConfirmed !== false && hasConfirmedKickoff(fixture) && (
             <button
               className="iconButton"
               aria-label={'Agregar ' + fixture.home + ' vs. ' + fixture.away + ' al calendario'}
