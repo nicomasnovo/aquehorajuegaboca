@@ -2,7 +2,7 @@
 
 import type { Fixture, MatchViewState, Competition, CompetitionInfo } from '../types';
 import { FINISHED_STATUSES, EXCLUDED_STATUSES, LIVE_STATUSES, STATUS_LABELS, MATCH_STATE_LABELS } from '../constants/statuses';
-import { VERIFIED_2026, BOCA_TEAM_IDS } from '../constants/competitions';
+import { VERIFIED_2026, VERIFIED_2027, BOCA_TEAM_IDS } from '../constants/competitions';
 
 /**
  * Verifica si un equipo es Boca Juniors por nombre o ID.
@@ -142,22 +142,25 @@ export function getCompetitionInfo(
     .filter(g => FINISHED_STATUSES.includes(g.status as any))
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
 
-  // Confirmaciones editoriales expiran después de 30 días
-  const verified = season === 2026 ? VERIFIED_2026[competition.id] : undefined;
-
-  if (verified) {
-    const verifiedDate = Date.parse(verified.verified! + 'T00:00:00Z');
-    const thirtyDaysAgo = now.getTime() - 30 * 86400000;
-    const oneDayBefore = verifiedDate - 86400000;
-
-    if (now.getTime() < thirtyDaysAgo && now.getTime() >= oneDayBefore) {
-      return verified;
-    }
-  }
-
+  // El calendario dinámico tiene prioridad sobre las confirmaciones editoriales.
   if (upcoming.length) {
-    return { state: 'En juego', reason: 'ESPN registra próximos partidos de Boca en esta competición.' };
+    const live = upcoming.some((game) => LIVE_STATUSES.includes(game.status as any));
+    return live
+      ? { state: 'En juego', reason: 'Boca tiene partidos en curso en esta competición.' }
+      : { state: 'Próximamente', reason: 'ESPN registra próximos partidos de Boca en esta competición.' };
   }
+
+  // Confirmaciones 2026: válidas durante 30 días desde su verificación.
+  const verified = season === 2026 ? VERIFIED_2026[competition.id] : undefined;
+  if (verified?.verified) {
+    const verifiedDate = Date.parse(verified.verified + 'T00:00:00Z');
+    const expiresAt = verifiedDate + 30 * 86400000;
+    if (now.getTime() >= verifiedDate && now.getTime() < expiresAt) return verified;
+  }
+
+  // Participaciones 2027 verificadas, solo mientras no haya un fixture dinámico.
+  const editorial2027 = season === 2027 ? VERIFIED_2027[competition.id] : undefined;
+  if (editorial2027) return editorial2027;
 
   if (last) {
     return {
