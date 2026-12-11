@@ -43,6 +43,34 @@ export const VERIFIED_2026: Record<number, CompetitionInfo> = {
   },
 };
 
+// Confirmaciones editoriales de participación en copas de la temporada 2027.
+export const VERIFIED_2027: Record<number, CompetitionInfo> = {
+  1003: {
+    state: 'Próximamente',
+    reason: 'Boca está clasificado a la fase de grupos de la Copa Libertadores 2027. El fixture aún no está disponible.',
+    source: 'https://www.bocajuniors.com.ar/noticias/por-cuatro-nuevas-conquistas',
+  },
+  1005: {
+    state: 'Pendiente',
+    reason: 'Boca clasificó a la Supercopa Argentina 2027 por ganar la Copa Argentina 2026. El rival y la fecha están pendientes; el rival previsto es el ganador del Trofeo de Campeones 2026.',
+    source: 'https://www.bocajuniors.com.ar/noticias/por-cuatro-nuevas-conquistas',
+  },
+  1006: {
+    state: 'Pendiente',
+    reason: 'Boca podría disputar el Trofeo de Campeones 2027 si gana el Apertura o el Clausura 2027.',
+  },
+  1007: {
+    state: 'Pendiente',
+    reason: 'Boca clasificó a la Supercopa Internacional 2027 por su título de Liga 2026. El rival y la fecha están pendientes; el rival previsto es el ganador del Trofeo de Campeones 2026.',
+    source: 'https://www.bocajuniors.com.ar/noticias/por-cuatro-nuevas-conquistas',
+  },
+  1008: {
+    state: 'Pendiente',
+    reason: 'La Recopa de Campeones entre Boca, Estudiantes y Rosario Central fue postergada y no tiene nueva fecha confirmada.',
+    source: 'https://deportv.gob.ar/futbol/postergo-edicion-recopa-campeones-nid%3A19637',
+  },
+};
+ 
 // IDs de Boca Juniors en diferentes proveedores
 export const BOCA_TEAM_IDS = ['5', '451'] as const;
 
