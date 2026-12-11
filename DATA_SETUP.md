@@ -27,7 +27,7 @@ La URL base apunta a raw.githubusercontent.com del repositorio master. Los JSON 
 | Build y publicar web | Push a master (salvo cambios exclusivos de los JSON ignorados), manual o después de una sincronización/detección exitosa |
 | Detectar campeonato de Boca | Manual para comprobar una celebración; la sincronización normal también ejecuta el detector si ESPN tuvo éxito |
 
-La actualización ejecuta tests, sincroniza, detecta campeonatos y guarda los JSON mediante un commit. El despliegue por push o ejecución manual llama al sincronizador y puede publicar el último snapshot válido si este falla. Un fallo de sincronización independiente no dispara una publicación exitosa de Pages.
+La actualización ejecuta tests, sincroniza, detecta campeonatos y guarda los JSON mediante un commit. Al finalizar exitosamente, `workflow_run` dispara **Build y publicar web**, que toma el snapshot actualizado de `master` y publica Pages. Aunque el push del sincronizador solo cambie JSON, el deploy no depende de ese evento `push`: depende de la finalización exitosa del workflow de actualización. El despliegue por push no relacionado o ejecución manual llama al sincronizador y puede publicar el último snapshot válido si este falla. Un fallo de sincronización independiente no dispara una publicación exitosa de Pages.
 
 Configurar Settings → Pages → Source: GitHub Actions, el entorno github-pages y permisos de escritura de contenido. El despliegue valida el snapshot, genera la exportación Next.js y el Service Worker, comprueba archivos esenciales y publica un artefacto único por ejecución.
 
