@@ -32,6 +32,7 @@ export type Lineup = {
 export type Fixture = {
   id: number | string;
   date: string;
+  dateConfirmed?: boolean;
   status: string;
   statusLabel: string;
   leagueId: number;
