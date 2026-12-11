@@ -15,6 +15,11 @@ export function TeamCrest({ name, id, logo }: TeamCrestProps) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
   const isBoca = isBocaTeam(name, id);
+
+  // No inventar un escudo para un rival aún desconocido.
+  if (String(id) === 'TBD' || name === 'Rival por confirmar') {
+    return <span className="crestPending" aria-label="Escudo por confirmar" />;
+  }
   const src = isBoca ? base + '/images/boca.png' : logo;
 
   if (src && !failed) {
