@@ -345,6 +345,32 @@ export function collectTrophies(events,slug,season,now){
  return result;
 }
 
+export function editorialFixtures(season){
+ if(season!==2027)return [];
+ return [{
+  id:'editorial:copa-argentina:2027-boca-debut',
+  date:'2027-01-20T12:00:00.000Z',
+  dateConfirmed:false,
+  status:'TBD',
+  statusLabel:'Fecha estimada; horario y rival por confirmar',
+  leagueId:1002,
+  season:2027,
+  cup:'Copa Argentina',
+  round:'Primera ronda',
+  home:'Boca Juniors',
+  away:'Rival por confirmar',
+  homeId:5,
+  awayId:'TBD',
+  homeLogo:'https://a.espncdn.com/i/teamlogos/soccer/500/5.png',
+  awayLogo:null,
+  homeGoals:null,
+  awayGoals:null,
+  venue:'Estadio por confirmar',
+  broadcasts:[],
+  goals:[],
+  clock:''
+ }];
+}
 export function normalizeStandings(body){
  const groups=Array.isArray(body?.children)&&body.children.length?body.children:[body];
  return groups.flatMap((group,index)=>{
@@ -429,6 +455,8 @@ export async function sync({dir='public/data',now=new Date(),request=fetch,leagu
    console.log('SportScore team: '+sportMatches.length+' matches received');
   }catch(error){console.warn('SportScore team unavailable:',error.message);}
   if(sportMatches)await enrichFromSportScore(fixtures,request,now,sportMatches);
+  for(const editorial of editorialFixtures(season))if(!fixtures.some(f=>String(f.id)===editorial.id))fixtures.push(editorial);
+  fixtures.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const competitions=Array.isArray(previous?.competitions)?[...previous.competitions]:[];
   for(const league of leagues){
    if(!competitions.some(c=>c.id===league.id))competitions.push({id:league.id,name:league.name,type:'Cup',country:league.slug.startsWith('conmebol')?'South America':'Argentina',standingsAvailable:false,tables:[]});
