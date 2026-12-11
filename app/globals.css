@@ -3520,3 +3520,60 @@ main.homePage {
   footer { flex-direction: column; align-items: flex-start; gap: 8px; }
   footer > .fineprint { margin: 0; width: 100%; }
 }
+
+
+/* Layout compacto para partidos con fecha editorial estimada. */
+.estimatedFixture .upcomingBody {
+  gap: 10px;
+}
+.estimatedFixture .upcomingTeams {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.estimatedFixture .upcomingTeams > div {
+  min-width: 0;
+}
+.estimatedFixture .upcomingTeams strong {
+  overflow-wrap: anywhere;
+}
+.estimatedFixture .upcomingTime {
+  flex: 0 1 42%;
+  min-width: 0;
+  padding-left: 12px;
+}
+.estimatedFixture .upcomingTime strong {
+  font-size: 22px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.estimatedFixture .upcomingTime span {
+  overflow-wrap: anywhere;
+}
+.crestPending {
+  display: inline-block;
+  flex: 0 0 35px;
+  width: 35px;
+  height: 40px;
+  border: 1px dashed #61718b;
+  border-radius: 5px;
+  background: transparent;
+}
+@media (max-width: 600px) {
+  .estimatedFixture .upcomingTime {
+    flex-basis: 38%;
+    padding-left: 8px;
+  }
+  .estimatedFixture .upcomingTime strong {
+    font-size: 17px;
+  }
+  .estimatedFixture .upcomingTime span {
+    font-size: 11px;
+  }
+  .estimatedFixture .upcomingTeams > div {
+    gap: 8px;
+  }
+  .estimatedFixture .upcomingTeams strong {
+    font-size: 13px;
+  }
+}
