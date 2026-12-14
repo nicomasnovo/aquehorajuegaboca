@@ -3577,3 +3577,18 @@ main.homePage {
     font-size: 13px;
   }
 }
+
+
+/* Keep unconfirmed kickoff text secondary to the match card. */
+.newHero .versus strong.kickoffPending {
+  font-size: clamp(15px, 2vw, 20px);
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 750px) {
+  .newHero .versus strong.kickoffPending {
+    font-size: 15px;
+  }
+}
