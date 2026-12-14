@@ -3897,3 +3897,21 @@ main.homePage {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Pending kickoff is a separate label, not the large kickoff-time typography. */
+@media (max-width: 750px) {
+  .newHero .versus > .kickoffPending {
+    display: block;
+    width: fit-content;
+    max-width: 150px;
+    margin: 5px auto 12px;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: normal !important;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
