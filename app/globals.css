@@ -3592,3 +3592,117 @@ main.homePage {
     font-size: 15px;
   }
 }
+
+
+/* Desktop home: featured next match on the left, supporting match info on the right.
+   Mobile/tablet keep the existing stacked layout. */
+@media (min-width: 1100px) {
+  main.homePage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    column-gap: 24px;
+    row-gap: 18px;
+    align-items: start;
+  }
+
+  main.homePage > .newHero {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    padding: 0 22px 20px;
+  }
+
+  main.homePage > .dashboard {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  main.homePage > .dashboard > section,
+  main.homePage > .dashboard .lastMatchSection {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  main.homePage > .dashboard .sectionTitle {
+    margin-bottom: 12px;
+  }
+
+  main.homePage > .dashboard .sectionTitle h2 {
+    font-size: 19px;
+  }
+
+  main.homePage > .dashboard .lastMatchPanel {
+    padding: 15px;
+  }
+
+  main.homePage > .dashboard .lastMatchScore .teamCrest,
+  main.homePage > .dashboard .lastMatchScore .badge {
+    width: 42px;
+    height: 48px;
+  }
+
+  main.homePage > .dashboard .lastMatchScore strong {
+    font-size: 25px;
+  }
+
+  main.homePage > .dashboard .upcomingGame {
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+  }
+
+  main.homePage > .tribunaStreamers,
+  main.homePage > .matchMood {
+    grid-column: 1;
+  }
+
+  main.homePage > .tribunaStreamers {
+    grid-row: 2;
+    margin: 4px 0 0;
+    height: 62px;
+  }
+
+  main.homePage > .matchMood {
+    grid-row: 3;
+    margin: 0 0 8px;
+    font-size: 12px;
+  }
+
+  main.homePage > .newHero .heroTop {
+    padding-top: 22px;
+  }
+
+  main.homePage > .newHero .match {
+    padding: 34px 0 28px;
+    gap: 8px;
+  }
+
+  main.homePage > .newHero .club h2 {
+    font-size: clamp(18px, 1.5vw, 22px);
+  }
+
+  main.homePage > .newHero .club .teamCrest,
+  main.homePage > .newHero .club .badge {
+    width: 76px;
+    height: 88px;
+  }
+
+  main.homePage > .newHero .versus strong {
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+
+  main.homePage > .newHero .versus strong.kickoffPending {
+    font-size: 16px;
+  }
+
+  main.homePage > .newHero .heroBottom {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0 0;
+  }
+}
