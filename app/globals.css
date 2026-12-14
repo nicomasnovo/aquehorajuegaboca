@@ -3880,3 +3880,20 @@ main.homePage {
     overflow-wrap: anywhere;
   }
 }
+
+/* Mobile: pending kickoff is a label, never the oversized score/time display. */
+@media (max-width: 750px) {
+  .newHero .versus .kickoffPending {
+    display: block;
+    width: fit-content;
+    max-width: 150px;
+    margin: 5px auto 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px !important;
+    font-weight: 700;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+}
