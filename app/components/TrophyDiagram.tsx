@@ -2,9 +2,6 @@ import { competitionLogo } from '../utils/competitionLogo';
 const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 import type { TrophyChampion as Champion } from '../types';
-const boca = { name: 'Boca Juniors', id: '5' };
-const belgrano = { name: 'Belgrano', id: '4' };
-
 export function TrophyDiagram({season, champions}: {season: number; champions?: Record<string, Champion>}) {
   const winners = {...champions};
   const nodes: { x:number; y:number; w:number; title:string; detail:string; champion?:Champion }[] = [
