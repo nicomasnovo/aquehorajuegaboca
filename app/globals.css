@@ -3915,3 +3915,36 @@ main.homePage {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Home: el horario pendiente usa una etiqueta compacta, no la escala del kickoff. */
+.newHero .versus .kickoffPending {
+  display: block;
+  width: fit-content;
+  max-width: 160px;
+  margin: 5px auto 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px !important;
+  font-weight: 700;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 750px) {
+  .newHero .versus .kickoffPending {
+    max-width: 132px;
+    margin: 4px auto 10px;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  main.homePage > .trophyDiagram {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
