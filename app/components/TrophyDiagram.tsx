@@ -6,8 +6,7 @@ const boca = { name: 'Boca Juniors', id: '5' };
 const belgrano = { name: 'Belgrano', id: '4' };
 
 export function TrophyDiagram({season, champions}: {season: number; champions?: Record<string, Champion>}) {
-  const known: Record<string, Champion> = season === 2026 ? {ligaAnual:boca, apertura:belgrano, copaArgentina:boca} : {};
-  const winners = {...known, ...champions};
+  const winners = {...champions};
   const nodes: { x:number; y:number; w:number; title:string; detail:string; champion?:Champion }[] = [
     {x:4,y:44,w:85,title:'Liga Anual',detail:'Tabla anual',champion:winners.ligaAnual},
     {x:93,y:44,w:85,title:'Apertura',detail:'Playoffs',champion:winners.apertura},
@@ -18,7 +17,7 @@ export function TrophyDiagram({season, champions}: {season: number; champions?: 
     {x:194,y:304,w:162,title:'Supercopa Argentina',detail:'Trofeo vs. Copa Argentina',champion:winners.supercopa},
     {x:65,y:450,w:230,title:'Recopa de Campeones',detail:'Triangular de campeones',champion:winners.recopa},
   ];
-  return <section style={{marginTop:32,marginBottom:24}}>
+  return <section className="trophyDiagram" style={{marginTop:32,marginBottom:24}}>
     <div className="sectionTitle"><h2>CAMINO A LOS TÍTULOS · {season}</h2></div>
     <div style={{background:'rgba(5,20,55,.78)',borderRadius:16,padding:'12px 4px',color:'#fff'}}>
       <svg viewBox="0 0 400 550" width="100%" role="img" aria-label="Diagrama de clasificación a los títulos nacionales argentinos">
