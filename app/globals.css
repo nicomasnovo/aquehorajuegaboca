@@ -3915,3 +3915,47 @@ main.homePage {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Home: los elementos del centro del partido tienen tipografías independientes. */
+.newHero .versus .kickoffPending {
+  display: block;
+  width: fit-content;
+  max-width: 150px;
+  margin: 5px auto 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 750px) {
+  .newHero .versus .kickoffPending {
+    max-width: 112px;
+    margin: 4px auto 10px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+}
+
+/* El camino a los títulos ocupa el ancho completo debajo del dashboard. */
+.trophyDiagram {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 1100px) {
+  main.homePage > .trophyDiagram {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    width: 100%;
+  }
+
+  main.homePage > footer {
+    grid-row: 6;
+  }
+}
