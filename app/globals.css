@@ -3954,4 +3954,8 @@ main.homePage {
     grid-row: 5;
     width: 100%;
   }
+
+  main.homePage > footer {
+    grid-row: 6;
+  }
 }
