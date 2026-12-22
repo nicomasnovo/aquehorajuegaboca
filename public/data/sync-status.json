@@ -1,13 +1,13 @@
 {
   "season": 2026,
-  "checkedAt": "2026-12-21T18:20:33.472Z",
-  "lastSuccessAt": "2026-12-21T18:20:33.472Z",
+  "checkedAt": "2026-12-22T16:17:59.957Z",
+  "lastSuccessAt": "2026-12-22T16:17:59.957Z",
   "source": "ESPN (API no oficial)",
   "ok": true,
   "code": null,
   "message": "Partidos y resultados actualizados desde ESPN.",
   "requests": 46,
-  "received": 10,
+  "received": 4,
   "availableLeagues": [
     "arg.1",
     "arg.copa",
