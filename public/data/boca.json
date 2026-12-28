@@ -19,7 +19,7 @@
   "source": "ESPN (API no oficial)",
   "season": 2026,
   "teamId": 5,
-  "updatedAt": "2026-12-27T15:46:44.971Z",
+  "updatedAt": "2026-12-28T19:33:18.062Z",
   "fixtures": [
     {
       "id": "sportscore:3glrw7hng6nzqdy",
@@ -2013,7 +2013,7 @@
     },
     {
       "id": "espn:conmebol.recopa:401936498",
-      "date": "2027-02-17T20:00Z",
+      "date": "2027-02-19T00:30Z",
       "status": "NS",
       "statusLabel": "Programado",
       "leagueId": 1009,
@@ -2057,7 +2057,7 @@
     },
     {
       "id": "espn:conmebol.recopa:401936480",
-      "date": "2027-02-24T20:00Z",
+      "date": "2027-02-26T00:30Z",
       "status": "NS",
       "statusLabel": "Programado",
       "leagueId": 1009,
